@@ -43,3 +43,16 @@ $('exp-add').onclick = () => {
 $('exp-list').onclick = e => { const i = e.target.dataset.i; if (i === undefined) return; write(K('expenses'), read(K('expenses'), []).filter((_, n) => n != i)); renderExpenses(); };
 
 $('food-bahan').placeholder = 'Beras 100 g, Telur 1 butir';
+// Tombol mata: lihat/sembunyikan kata sandi
+const pw = $('auth-password'), wrap = document.createElement('div'), eye = document.createElement('button');
+wrap.style.position = 'relative'; pw.before(wrap); wrap.append(pw, eye);
+pw.style.paddingRight = '44px'; eye.type = 'button'; eye.id = 'toggle-pw';
+eye.style.cssText = 'position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#64748b';
+const setEye = show => {
+  pw.type = show ? 'text' : 'password';
+  eye.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Lihat kata sandi');
+  eye.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${show ? '<path d="M4 4l16 16"/>' : ''}</svg>`;
+};
+eye.onclick = () => setEye(pw.type === 'password');
+$('form-auth').addEventListener('reset', () => setEye(false));
+setEye(false);
