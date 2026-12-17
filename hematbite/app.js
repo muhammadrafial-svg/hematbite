@@ -52,19 +52,20 @@ async function handleAuth(e) {
     const users = getUsers();
     const found = users.find(u => u.username.toLowerCase() === username.toLowerCase());
     if (isRegisterMode) {
-        if (found) return showToast('Nama pengguna sudah terdaftar!', true);
+        if (found) return showToast('Akun sudah terdaftar. Silakan masuk atau pakai nama lain.', true);
         if (password.length < 6) return showToast('Kata sandi minimal 6 karakter', true);
         const salt = newSalt();
         users.push({ username, salt, hash: await sha(password, salt) });
         write('hematbite_users', users);
         startSession(username); showToast('Registrasi berhasil!');
     } else {
+        if (!found) return showToast('Akun belum terdaftar. Silakan daftar dulu.', true);
         let ok = false;
         if (found && found.password !== undefined) { // migrasi akun lama (plaintext) -> hash
             ok = found.password === password || found.password === password.trim();
             if (ok) { found.salt = newSalt(); found.hash = await sha(password, found.salt); delete found.password; write('hematbite_users', users); }
         } else if (found) ok = found.hash === await sha(password, found.salt);
-        if (!ok) return showToast('Nama pengguna atau kata sandi salah!', true);
+        if (!ok) return showToast('Kata sandi salah!', true);
         startSession(found.username); showToast('Berhasil masuk!');
     }
     $('form-auth').reset();
